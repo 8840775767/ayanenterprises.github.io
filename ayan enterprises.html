@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayan Enterprises - Multi-User Secure Cyber Cafe & CSC Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    [data-tooltip] { position: relative; }
+    [data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 115%;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      white-space: nowrap;
+      z-index: 999;
+      pointer-events: none;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .card-canvas-box { cursor: grab; user-select: none; touch-action: none; }
+    .card-canvas-box:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Top Strip -->
+  <header class="bg-red-800 text-white text-xs py-1.5 px-4 flex justify-between items-center shadow">
+    <div class="flex items-center space-x-2">
+      <span class="bg-yellow-400 text-black px-1.5 py-0.5 font-bold rounded">SECURE MULTI-USER</span>
+      <span>Har staff/operator ka data alag aur PIN-protected hai.</span>
+    </div>
+    <div class="text-xs text-yellow-200">
+      <span>GitHub Production Ready v2.4</span>
+    </div>
+  </header>
+
+  <!-- Navbar -->
+  <nav class="bg-blue-950 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="bg-red-600 text-white p-2 rounded-lg font-black text-xl tracking-wider shadow">AE</div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white leading-tight">AYAN ENTERPRISES</h1>
+          <p class="text-xs text-blue-200">CSC Form Filling, Card Straightener & Isolated Shop Ledger</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center space-x-2" id="navAuthSection">
+        <!-- Dynamic User Status & Logout -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Login Lock Screen (Shown when logged out) -->
+  <div id="lockScreenBanner" class="max-w-7xl mx-auto p-4 md:p-6 w-full hidden">
+    <div class="bg-gradient-to-r from-red-600 to-blue-900 text-white p-8 rounded-2xl shadow-xl text-center space-y-4">
+      <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto text-3xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h2 class="text-2xl font-black">Operator Security Lock Active</h2>
+      <p class="text-sm text-blue-100 max-w-xl mx-auto">
+        Dukaan ke alag-alag staff ka data secure rakhne ke liye login zaroori hai. Apna mobile number aur 4-digit PIN daal kar apna dedicated portal open karein.
+      </p>
+      <div>
+        <button onclick="openModal('authModal')" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-black px-8 py-3 rounded-xl text-sm shadow-lg transform active:scale-95 transition">
+          <i class="fa-solid fa-key mr-2"></i> Operator Login / Register
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Content (Only for logged-in operator) -->
+  <main class="max-w-7xl mx-auto p-4 md:p-6 flex-grow w-full" id="mainDashboard">
+    <div class="bg-blue-50 border-l-4 border-blue-600 p-3 mb-6 rounded-r-xl flex flex-col sm:flex-row gap-2 items-center justify-between shadow-sm">
+      <div class="text-xs text-blue-900">
+        <i class="fa-solid fa-user-shield text-blue-600 mr-2 text-base"></i>
+        Logged in as: <b id="dashboardOperatorName" class="text-blue-950 font-bold">Operator</b> | 
+        Mobile: <b id="dashboardOperatorMobile" class="text-blue-950 font-bold">XXXXXXXXXX</b>
+        <span class="ml-2 text-slate-500">(Aapka data kisi doosre staff ko nahi dikhega)</span>
+      </div>
+      <span class="text-[11px] bg-emerald-200 text-emerald-800 px-3 py-1 rounded-full font-bold">Personal Vault Active</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      
+      <!-- Card 1: Passport Photos -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-lg transition">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="p-3 bg-blue-50 text-blue-700 rounded-lg text-lg"><i class="fa-solid fa-images"></i></div>
+          <div>
+            <h4 class="font-bold text-slate-900">Passport Photo Studio</h4>
+            <p class="text-xs text-slate-500">Exact 6 Photos in 1 Row (A4 Full Width)</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mb-4">A4 sheet pe single line me 6 photo bina dusri line me jaye print karein.</p>
+        <button onclick="protectedAction('passportModal')" class="w-full bg-blue-900 text-white font-medium py-2 rounded-lg hover:bg-blue-800 transition text-sm">
+          Open Photo Tool
+        </button>
+      </div>
+
+      <!-- Card 2: Aadhaar & PAN Card Xerox -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-lg transition">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="p-3 bg-emerald-50 text-emerald-700 rounded-lg text-lg"><i class="fa-solid fa-address-card"></i></div>
+          <div>
+            <h4 class="font-bold text-slate-900">Aadhaar & PAN Xerox Master</h4>
+            <p class="text-xs text-slate-500">Crop, Rotate, Wheel Zoom & Fit</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mb-4">Tedha card crop karein, wheel se zoom karein aur box me poora fit karke print lein.</p>
+        <button onclick="protectedAction('cardCopyModal')" class="w-full bg-emerald-800 text-white font-medium py-2 rounded-lg hover:bg-emerald-700 transition text-sm font-bold">
+          Open Card Tool (Crop & Print)
+        </button>
+      </div>
+
+      <!-- Card 3: AI Background Magic Eraser -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-lg transition">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="p-3 bg-purple-50 text-purple-700 rounded-lg text-lg"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div>
+            <h4 class="font-bold text-slate-900">Background Eraser & Touch-Up</h4>
+            <p class="text-xs text-slate-500">Kaan aur baalo ke paas clean finish</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mb-4">One-click solid background + Touch brush taaki kaan ke kinare koi daag na rahe.</p>
+        <button onclick="protectedAction('enhanceModal')" class="w-full bg-purple-900 text-white font-medium py-2 rounded-lg hover:bg-purple-800 transition text-sm">
+          Open BG Tool
+        </button>
+      </div>
+
+      <!-- Card 4: Resume Maker -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-lg transition">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="p-3 bg-amber-50 text-amber-700 rounded-lg text-lg"><i class="fa-solid fa-file-invoice"></i></div>
+          <div>
+            <h4 class="font-bold text-slate-900">Smart Resume Builder</h4>
+            <p class="text-xs text-slate-500">Fast Format with Themes</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mb-4">Customer details bhar kar 1-click me stylish resume generate aur print karein.</p>
+        <button onclick="protectedAction('resumeModal')" class="w-full bg-amber-700 text-white font-medium py-2 rounded-lg hover:bg-amber-600 transition text-sm">
+          Create Resume
+        </button>
+      </div>
+
+      <!-- Card 5: Batch Marksheet Processor -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-lg transition">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="p-3 bg-cyan-50 text-cyan-700 rounded-lg text-lg"><i class="fa-solid fa-layer-group"></i></div>
+          <div>
+            <h4 class="font-bold text-slate-900">Batch Document Processor</h4>
+            <p class="text-xs text-slate-500">10 Files Rename & Clean</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mb-4">Ek sath 10 marksheet resize karein aur form ke size ke hisaab se tayyar karein.</p>
+        <button onclick="protectedAction('docBatchModal')" class="w-full bg-cyan-800 text-white font-medium py-2 rounded-lg hover:bg-cyan-700 transition text-sm">
+          Open Batch Tool
+        </button>
+      </div>
+
+      <!-- Card 6: Repair Ledger (User Isolated) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-lg transition">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="p-3 bg-rose-50 text-rose-700 rounded-lg text-lg"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <div>
+            <h4 class="font-bold text-slate-900">My Mobile Repair Ledger</h4>
+            <p class="text-xs text-slate-500">Aapka Apna Cost, Bill & Net Profit Record</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 mb-4">Sirf aapka repair kaam, spare cost aur munafa safe rahega.</p>
+        <button onclick="protectedAction('repairModal')" class="w-full bg-rose-800 text-white font-medium py-2 rounded-lg hover:bg-rose-700 transition text-sm">
+          Open My Ledger
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 relative">
+      <button onclick="closeModal('authModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto text-xl mb-2 font-black">AE</div>
+        <h3 class="text-xl font-bold text-slate-800" id="authTitle">Operator / Staff Login</h3>
+        <p class="text-xs text-slate-500">Apna 10-digit mobile number aur 4-digit PIN enter karein</p>
+      </div>
+      
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Number</label>
+          <input type="tel" id="authMobile" placeholder="10-digit mobile number" maxlength="10" class="w-full border rounded-lg p-2.5 text-sm focus:outline-blue-600">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Security PIN (4 Digit)</label>
+          <input type="password" id="authPin" placeholder="4-digit PIN" maxlength="4" class="w-full border rounded-lg p-2.5 text-sm focus:outline-blue-600">
+        </div>
+        <div id="authNameField" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Operator Ka Pura Naam</label>
+          <input type="text" id="authName" placeholder="Operator Name (e.g. Ayan, Rahul)" class="w-full border rounded-lg p-2.5 text-sm focus:outline-blue-600">
+        </div>
+
+        <button onclick="handleAuthSubmit()" id="authSubmitBtn" class="w-full bg-blue-950 text-white font-bold py-2.5 rounded-lg hover:bg-blue-900 transition mt-2">
+          Login Now
+        </button>
+
+        <div class="text-center mt-3 text-xs text-slate-600">
+          <span id="authToggleText">Naye staff hain?</span>
+          <button onclick="toggleAuthMode()" class="text-blue-700 font-bold underline ml-1" id="authToggleBtn">Create New Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL 1: PASSPORT PHOTO MODAL (EXACT 6 IN 1 LINE) -->
+  <div id="passportModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-5xl max-h-[92vh] rounded-2xl shadow-2xl p-6 flex flex-col relative overflow-hidden">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Passport Photo Studio (Exact 6 in 1 Row A4)</h3>
+          <p class="text-xs text-slate-500">WhatsApp se Photo Copy karke yahan direct <b>Ctrl + V</b> paste karein</p>
+        </div>
+        <button onclick="closeModal('passportModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 py-4 overflow-y-auto custom-scroll flex-grow">
+        <div class="space-y-4">
+          <div class="p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900">
+            <i class="fa-solid fa-paste mr-1"></i> WhatsApp se photo copy karke direct <b>Ctrl+V</b> karein!
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-700">Photo Upload Karein</label>
+            <input type="file" id="passInput" accept="image/*" onchange="loadPassportPhoto(event)" class="w-full text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-700">Photo Layout Mode:</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setPassportCount(6)" id="btnPass6" class="py-2 px-3 border border-blue-600 bg-blue-50 text-blue-800 text-xs font-bold rounded-lg">6 Photo in 1 Row</button>
+              <button onclick="setPassportCount(4)" id="btnPass4" class="py-2 px-3 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg">4 Photo in 1 Row</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-700">Kitni Rows Chahiye?</label>
+            <select id="passRows" onchange="renderPassportGrid()" class="w-full border rounded-lg p-2 text-xs">
+              <option value="1">1 Row (6 Photos)</option>
+              <option value="2">2 Rows (12 Photos)</option>
+              <option value="4">4 Rows (24 Photos Sheet)</option>
+            </select>
+          </div>
+          <button onclick="triggerPrintPrompt('passport')" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-print"></i> Print on A4 (Exact 6 in Row)
+          </button>
+        </div>
+
+        <div class="md:col-span-2 bg-slate-200 border rounded-xl p-4 flex flex-col items-center justify-start overflow-auto">
+          <p class="text-xs text-slate-600 mb-2 font-bold">A4 Page Simulation (Line me 6 Photos Setup)</p>
+          <div id="passportPrintView" class="bg-white shadow p-4 w-full max-w-[620px] min-h-[320px] border border-slate-300">
+            <div id="passportGrid" class="flex flex-row flex-wrap gap-1.5 justify-start">
+              <div class="text-slate-400 text-xs text-center w-full py-12">Photo upload ya Ctrl+V paste karein preview ke liye</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL 2: AADHAAR & PAN CARD XEROX (CROP + WHEEL ZOOM) -->
+  <div id="cardCopyModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-6xl max-h-[96vh] rounded-2xl shadow-2xl p-6 flex flex-col relative overflow-hidden">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded">STUDIO</span>
+            Aadhaar & PAN Xerox Master (Crop, Straighten & Exact A4 Print)
+          </h3>
+          <p class="text-xs text-slate-500">Pehle <b>"Crop / Edit"</b> se faltu background kaatein, fir wheel se zoom karke box me set karein</p>
+        </div>
+        <button onclick="closeModal('cardCopyModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 py-3 overflow-y-auto custom-scroll flex-grow">
+        <!-- Controls -->
+        <div class="space-y-3">
+          
+          <!-- Card Type Preset -->
+          <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
+            <label class="block text-xs font-black text-emerald-950 mb-1.5">Card Preset Selection:</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setCardPreset('aadhaar')" id="btnPresetAadhaar" class="py-2 px-2 border-2 border-emerald-700 bg-white text-emerald-900 text-xs font-black rounded shadow-sm flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-address-card text-emerald-600"></i> Aadhaar Card
+              </button>
+              <button onclick="setCardPreset('pan')" id="btnPresetPan" class="py-2 px-2 border border-slate-300 bg-slate-100 text-slate-700 text-xs font-black rounded flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-id-badge text-blue-600"></i> PAN Card (Exact)
+              </button>
+            </div>
+          </div>
+
+          <!-- Layout Selection -->
+          <div class="bg-slate-50 p-2.5 rounded-lg border">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Print Layout Mode:</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setCardLayout('side')" id="btnSideBySide" class="py-1.5 px-2 border border-blue-600 bg-blue-50 text-blue-800 text-xs font-bold rounded">
+                <i class="fa-solid fa-arrows-left-right mr-1"></i> Side by Side
+              </button>
+              <button onclick="setCardLayout('vertical')" id="btnVertical" class="py-1.5 px-2 border border-slate-300 text-slate-700 text-xs font-bold rounded">
+                <i class="fa-solid fa-arrows-up-down mr-1"></i> Upar - Neeche
+              </button>
+            </div>
+          </div>
+
+          <!-- Front Side Controls -->
+          <div class="bg-slate-50 p-2.5 rounded-lg border">
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-700">1. Front Side Image</label>
+              <button onclick="setDirectPasteTarget('front')" id="pasteTargetFrontBadge" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">
+                <i class="fa-solid fa-clipboard mr-0.5"></i> Paste Target
+              </button>
+            </div>
+            <input type="file" accept="image/*" onchange="loadCardImage(event, 'front')" class="w-full text-xs mb-2">
+            
+            <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
+              <button onclick="openCropStudio('front')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1">
+                <i class="fa-solid fa-crop-simple"></i> Crop / Edit Card
+              </button>
+              <button onclick="rotateCard('front', 90)" class="bg-blue-100 text-blue-800 px-2.5 py-1 rounded text-xs font-bold"><i class="fa-solid fa-rotate-right mr-1"></i> 90°</button>
+              <button onclick="resetCardTransform('front')" class="bg-slate-200 px-2 py-1 rounded text-xs text-slate-600">Reset</button>
+            </div>
+
+            <div class="text-[11px] text-slate-600 bg-white p-1.5 rounded border flex justify-between items-center">
+              <span>Zoom Scale: <b id="frontZoomLabel" class="text-blue-700">Fit</b></span>
+              <span class="text-[10px] text-slate-400">Mouse wheel se zoom karein</span>
+            </div>
+          </div>
+
+          <!-- Back Side Controls -->
+          <div class="bg-slate-50 p-2.5 rounded-lg border">
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-700">2. Back Side Image</label>
+              <button onclick="setDirectPasteTarget('back')" id="pasteTargetBackBadge" class="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">
+                <i class="fa-solid fa-clipboard mr-0.5"></i> Paste Target
+              </button>
+            </div>
+            <input type="file" accept="image/*" onchange="loadCardImage(event, 'back')" class="w-full text-xs mb-2">
+            
+            <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
+              <button onclick="openCropStudio('back')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1">
+                <i class="fa-solid fa-crop-simple"></i> Crop / Edit Card
+              </button>
+              <button onclick="rotateCard('back', 90)" class="bg-blue-100 text-blue-800 px-2.5 py-1 rounded text-xs font-bold"><i class="fa-solid fa-rotate-right mr-1"></i> 90°</button>
+              <button onclick="resetCardTransform('back')" class="bg-slate-200 px-2 py-1 rounded text-xs text-slate-600">Reset</button>
+            </div>
+
+            <div class="text-[11px] text-slate-600 bg-white p-1.5 rounded border flex justify-between items-center">
+              <span>Zoom Scale: <b id="backZoomLabel" class="text-blue-700">Fit</b></span>
+              <span class="text-[10px] text-slate-400">Mouse wheel se zoom karein</span>
+            </div>
+          </div>
+
+          <!-- Photocopy Light / Dark Controls -->
+          <div class="bg-slate-50 p-2.5 rounded-lg border space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700">Photocopy Brightness & Contrast</label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs">Light</span>
+              <input type="range" id="cardBrightness" min="80" max="190" value="110" oninput="applyCardFilters()" class="w-full h-1 bg-slate-300 rounded">
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs">Dark</span>
+              <input type="range" id="cardContrast" min="80" max="190" value="115" oninput="applyCardFilters()" class="w-full h-1 bg-slate-300 rounded">
+            </div>
+          </div>
+
+          <button onclick="triggerPrintPrompt('card')" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm flex items-center justify-center gap-2 shadow">
+            <i class="fa-solid fa-print"></i> Print Clean Card on A4 (Exact Size)
+          </button>
+        </div>
+
+        <!-- Canvas Preview & Box Alignment -->
+        <div class="md:col-span-2 bg-slate-200 border rounded-xl p-4 flex flex-col items-center justify-start overflow-auto">
+          <div class="flex justify-between items-center w-full mb-2">
+            <p class="text-xs text-slate-700 font-bold" id="cardLayoutPreviewLabel">Preview: Side-by-Side (Aadhaar Standard Size)</p>
+            <span class="text-[11px] text-blue-900 bg-blue-100 px-2 py-0.5 rounded font-bold">Box par Cursor le jakar Wheel ghumayein & Drag karein</span>
+          </div>
+
+          <div id="cardPrintAreaContainer" class="bg-white shadow-md p-6 w-[600px] min-h-[460px] border border-slate-300 flex flex-row flex-wrap items-center justify-center gap-6">
+            
+            <!-- Front Box -->
+            <div id="frontBox" class="card-canvas-box w-[265px] h-[168px] border-2 border-dashed border-slate-400 rounded flex items-center justify-center overflow-hidden bg-slate-50 relative select-none">
+              <img id="frontImgDisplay" class="max-w-full max-h-full object-contain transition-none pointer-events-none hidden" alt="Front">
+              <span id="frontPlaceholder" class="text-xs text-slate-400 font-medium text-center p-2 pointer-events-none">Front Side Upload / Ctrl+V Paste<br><small class="text-[10px] text-slate-400">Mouse wheel se zoom karein</small></span>
+            </div>
+
+            <!-- Back Box -->
+            <div id="backBox" class="card-canvas-box w-[265px] h-[168px] border-2 border-dashed border-slate-400 rounded flex items-center justify-center overflow-hidden bg-slate-50 relative select-none">
+              <img id="backImgDisplay" class="max-w-full max-h-full object-contain transition-none pointer-events-none hidden" alt="Back">
+              <span id="backPlaceholder" class="text-xs text-slate-400 font-medium text-center p-2 pointer-events-none">Back Side Upload / Ctrl+V Paste<br><small class="text-[10px] text-slate-400">Mouse wheel se zoom karein</small></span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEDICATED CROP STUDIO MODAL -->
+  <div id="cropStudioModal" class="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl p-5 flex flex-col relative overflow-hidden">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-crop-simple text-amber-500"></i> Card Crop & Straighten Studio
+          </h3>
+          <p class="text-xs text-slate-500">Mouse se box ko pakad kar jitna hissa Aadhaar/PAN ka chahiye utna select karein</p>
+        </div>
+        <button onclick="closeModal('cropStudioModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="py-3 flex-grow flex flex-col items-center justify-center bg-slate-900 rounded-xl overflow-hidden relative my-2">
+        <canvas id="cropCanvas" class="max-w-full max-h-[55vh] object-contain cursor-crosshair shadow-lg"></canvas>
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <div class="flex items-center gap-2">
+          <button onclick="rotateRawCropImg(-90)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Left 90°
+          </button>
+          <button onclick="rotateRawCropImg(90)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Right 90°
+          </button>
+          <button onclick="resetCropSelection()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded text-xs font-bold text-slate-700">
+            Full Select
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('cropStudioModal')" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600">Cancel</button>
+          <button onclick="applyCroppedImage()" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg text-xs shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-check"></i> Done & Set Card
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL 3: AI BG CHANGER WITH MAGIC ERASER -->
+  <div id="enhanceModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 relative">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Background Remover Lab</h3>
+          <p class="text-xs text-slate-500">Auto BG Remove ke baad bacha hua kachra brush se saaf karein</p>
+        </div>
+        <button onclick="closeModal('enhanceModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-3 pt-3">
+        <div class="flex items-center justify-between gap-4">
+          <input type="file" accept="image/*" onchange="loadEnhanceImage(event)" class="text-xs flex-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold">New BG:</span>
+            <button onclick="setCustomBg('#2563eb')" class="w-6 h-6 rounded-full bg-blue-600 border border-slate-300 shadow" data-tooltip="Blue"></button>
+            <button onclick="setCustomBg('#ffffff')" class="w-6 h-6 rounded-full bg-white border border-slate-400 shadow" data-tooltip="White"></button>
+            <button onclick="setCustomBg('#dc2626')" class="w-6 h-6 rounded-full bg-red-600 border border-slate-300 shadow" data-tooltip="Red"></button>
+          </div>
+        </div>
+
+        <div class="bg-blue-50 p-2 rounded text-[11px] text-blue-900 flex items-center justify-between">
+          <span><i class="fa-solid fa-paintbrush mr-1"></i> Canvas par jahan bhi daag bacha ho, wahan brush se click/drag karein wo turant clean ho jayega!</span>
+          <div class="flex items-center gap-1">
+            <span>Size:</span>
+            <input type="range" id="brushSize" min="6" max="35" value="14" class="w-16 h-1">
+          </div>
+        </div>
+
+        <div class="flex justify-center p-2 bg-slate-100 rounded-xl">
+          <canvas id="bgCanvas" width="300" height="360" class="border rounded bg-white shadow cursor-crosshair"></canvas>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="boostFaceLight()" class="flex-1 bg-purple-100 text-purple-900 font-bold py-2 rounded-lg text-xs hover:bg-purple-200">
+            <i class="fa-solid fa-sun mr-1"></i> Auto Brighten Face
+          </button>
+          <button onclick="sendEnhancedToPassport()" class="flex-1 bg-blue-900 text-white font-bold py-2 rounded-lg text-xs hover:bg-blue-800">
+            <i class="fa-solid fa-share mr-1"></i> Send to Passport 6-Row
+          </button>
+          <button onclick="downloadProcessedPhoto()" class="flex-1 bg-purple-900 text-white font-bold py-2 rounded-lg text-xs hover:bg-purple-800">
+            <i class="fa-solid fa-download mr-1"></i> Download Photo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL 4: RESUME MAKER -->
+  <div id="resumeModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl p-6 flex flex-col relative overflow-hidden">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Instant Smart Resume Maker</h3>
+          <p class="text-xs text-slate-500">Customer details bhar kar professional biodata turant print karke dein</p>
+        </div>
+        <button onclick="closeModal('resumeModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-4 overflow-y-auto custom-scroll flex-grow">
+        <div class="space-y-3">
+          <input type="text" id="resName" placeholder="Customer Name" class="w-full border p-2 rounded text-xs">
+          <input type="tel" id="resPhone" placeholder="Mobile Number" class="w-full border p-2 rounded text-xs">
+          <input type="email" id="resEmail" placeholder="Email Address" class="w-full border p-2 rounded text-xs">
+          <input type="text" id="resAddress" placeholder="Address (Village, Post, Dist, State)" class="w-full border p-2 rounded text-xs">
+          <textarea id="resEdu" rows="2" placeholder="Qualifications (10th UP Board 2020, 12th 2022, BA)" class="w-full border p-2 rounded text-xs"></textarea>
+          <textarea id="resSkills" rows="2" placeholder="Skills (Basic Computer, Tally, Typing, Driving)" class="w-full border p-2 rounded text-xs"></textarea>
+
+          <button onclick="triggerPrintPrompt('resume')" class="w-full bg-amber-700 hover:bg-amber-600 text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-print"></i> One-Click Print Resume
+          </button>
+        </div>
+
+        <div class="bg-slate-100 p-3 rounded-xl border overflow-auto">
+          <div id="resumeSheetView" class="bg-white p-6 shadow min-h-[460px] text-xs space-y-4">
+            <div id="resumeHeader" class="border-b pb-2">
+              <h2 id="prevResName" class="text-xl font-bold text-blue-900">RAMESH KUMAR</h2>
+              <p id="prevResContact" class="text-slate-600">Phone: 9876543210 | Email: ramesh@gmail.com</p>
+              <p id="prevResAddr" class="text-slate-600">Azamgarh, Uttar Pradesh</p>
+            </div>
+            <div>
+              <h4 class="font-bold text-blue-900 uppercase border-b pb-0.5 mb-1">Academic Qualifications</h4>
+              <p id="prevResEdu" class="text-slate-600 whitespace-pre-line">10th Passed from UP Board&#10;12th Passed from UP Board</p>
+            </div>
+            <div>
+              <h4 class="font-bold text-blue-900 uppercase border-b pb-0.5 mb-1">Key Skills</h4>
+              <p id="prevResSkills" class="text-slate-600 whitespace-pre-line">Basic Computer, MS Office, Hindi & English Typing</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL 5: BATCH DOCUMENT PROCESSOR -->
+  <div id="docBatchModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl p-6 flex flex-col relative overflow-hidden">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Batch Document Processor</h3>
+          <p class="text-xs text-slate-500">10 files ek sath rename karein aur size filter lagayein</p>
+        </div>
+        <button onclick="closeModal('docBatchModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="py-4 overflow-y-auto custom-scroll flex-grow space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3 items-center justify-between bg-slate-50 p-4 rounded-xl border">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Select Documents (Up to 10)</label>
+            <input type="file" id="batchDocInput" multiple accept="image/*,.pdf" onchange="handleBatchDocs(event)" class="text-xs">
+          </div>
+          <button onclick="alert('Sabhi files process hokar ready hain!')" class="bg-cyan-800 hover:bg-cyan-700 text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-2">
+            <i class="fa-solid fa-download"></i> Save All Files
+          </button>
+        </div>
+
+        <div id="batchDocsList" class="space-y-3">
+          <div class="text-center py-10 text-slate-400 text-xs">Koi document upload nahi kiya gaya hai.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL 6: SECURE USER-ISOLATED REPAIR LEDGER -->
+  <div id="repairModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white w-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl p-6 flex flex-col relative overflow-hidden">
+      <div class="flex justify-between items-center pb-3 border-b">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-lock text-rose-700"></i>
+            <span id="repairLedgerUserTitle">My Mobile Repair Ledger</span>
+          </h3>
+          <p class="text-xs text-slate-500">Sirf aapke account me save aur accessible records</p>
+        </div>
+        <button onclick="closeModal('repairModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 py-4 overflow-y-auto custom-scroll flex-grow">
+        <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <input type="text" id="custName" placeholder="Customer Name" class="w-full border p-2 rounded text-xs">
+          <input type="tel" id="custMobile" placeholder="Customer Mobile No." class="w-full border p-2 rounded text-xs">
+          <input type="text" id="phoneModel" placeholder="Phone Model (e.g. Vivo Y20)" class="w-full border p-2 rounded text-xs">
+          <input type="text" id="phoneIssue" placeholder="Fault / Problem (e.g. Combo, Folder)" class="w-full border p-2 rounded text-xs">
+          
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Apni Cost (₹)</label>
+              <input type="number" id="costPrice" oninput="calculateProfitPreview()" placeholder="0" class="w-full border p-2 rounded text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Customer Bill (₹)</label>
+              <input type="number" id="chargePrice" oninput="calculateProfitPreview()" placeholder="0" class="w-full border p-2 rounded text-xs font-bold text-blue-900">
+            </div>
+          </div>
+
+          <div class="bg-blue-50 p-2.5 rounded-lg border border-blue-200 flex justify-between items-center text-xs">
+            <span class="font-bold text-slate-700">Net Profit (Aapka):</span>
+            <span id="profitPreview" class="text-emerald-700 font-extrabold text-sm">₹ 0</span>
+          </div>
+
+          <button onclick="saveRepairRecord()" class="w-full bg-rose-800 hover:bg-rose-700 text-white font-bold py-2.5 rounded-lg text-xs">
+            <i class="fa-solid fa-save mr-1"></i> Save To My Private Ledger
+          </button>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3">
+          <div class="border rounded-xl overflow-hidden bg-white shadow-sm max-h-[350px] overflow-y-auto custom-scroll">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-slate-100 text-slate-700 font-bold border-b sticky top-0">
+                <tr>
+                  <th class="p-2.5">Date</th>
+                  <th class="p-2.5">Customer</th>
+                  <th class="p-2.5">Model / Fault</th>
+                  <th class="p-2.5">Cost</th>
+                  <th class="p-2.5">Bill</th>
+                  <th class="p-2.5">Profit</th>
+                  <th class="p-2.5 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="repairTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT CHOICE MODAL -->
+  <div id="printChoiceModal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center mx-auto text-xl mb-3">
+        <i class="fa-solid fa-print"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-800 mb-1">Print Output Select Karein</h3>
+      <p class="text-xs text-slate-500 mb-5">Black & White photocopy nikalna hai ya Full Color?</p>
+      
+      <div class="grid grid-cols-2 gap-3 mb-2">
+        <button onclick="executeFinalPrint('bw')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-moon"></i> Black & White
+        </button>
+        <button onclick="executeFinalPrint('color')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-palette"></i> Full Color
+        </button>
+      </div>
+      <button onclick="closeModal('printChoiceModal')" class="text-slate-400 text-xs mt-2 underline">Cancel</button>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 text-center mt-auto border-t border-slate-800">
+    <p>&copy; 2026 Ayan Enterprises. Multi-User Cyber Cafe Security Suite.</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Security & State Engine
+    let currentOperator = JSON.parse(sessionStorage.getItem('ae_active_operator') || 'null');
+    let passportImgSrc = null;
+    let passportCountPerRow = 6;
+    
+    let cardLayoutMode = 'side';
+    let cardTypePreset = 'aadhaar';
+    let pasteTarget = 'front';
+
+    let cardState = {
+      front: { rawSrc: null, src: null, rotation: 0, scale: 1.0, posX: 0, posY: 0 },
+      back: { rawSrc: null, src: null, rotation: 0, scale: 1.0, posX: 0, posY: 0 }
+    };
+
+    let currentCropSide = 'front';
+    let cropImgObj = new Image();
+    let cropBox = { x: 50, y: 50, w: 250, h: 160 };
+
+    let enhanceImgRaw = null;
+    let targetBgColor = '#2563eb';
+    let currentPrintJobType = '';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      enforceOperatorAuthUI();
+      bindResumeInputs();
+      setupClipboardPaste();
+      setupCanvasBrush();
+      setupInteractiveMouseZoomAndPan();
+      setupCropCanvasEvents();
+    });
+
+    // ==================== OPERATOR DATA ISOLATION & AUTH ====================
+    let isRegisterMode = false;
+
+    function enforceOperatorAuthUI() {
+      const navSec = document.getElementById('navAuthSection');
+      const lockBanner = document.getElementById('lockScreenBanner');
+      const dashboard = document.getElementById('mainDashboard');
+
+      if (!currentOperator) {
+        // Logged Out State
+        navSec.innerHTML = `
+          <button onclick="openModal('authModal')" class="bg-yellow-500 hover:bg-yellow-600 text-slate-900 px-4 py-1.5 rounded font-bold text-xs flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-user-lock"></i> Login / Register
+          </button>
+        `;
+        lockBanner.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+      } else {
+        // Logged In State (Isolated Session)
+        navSec.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="bg-blue-900/80 px-3 py-1 rounded text-xs border border-blue-800 text-white font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-user text-yellow-400"></i> ${currentOperator.name} (${currentOperator.mobile})
+            </div>
+            <button onclick="handleLogout()" class="bg-rose-700 hover:bg-rose-800 text-white px-3 py-1 rounded font-bold text-xs flex items-center gap-1 shadow">
+              <i class="fa-solid fa-power-off"></i> Logout
+            </button>
+          </div>
+        `;
+        document.getElementById('dashboardOperatorName').innerText = currentOperator.name;
+        document.getElementById('dashboardOperatorMobile').innerText = currentOperator.mobile;
+        document.getElementById('repairLedgerUserTitle').innerText = `${currentOperator.name}'s Mobile Repair Ledger`;
+
+        lockBanner.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        loadUserIsolatedLedger();
+      }
+    }
+
+    function protectedAction(modalId) {
+      if (!currentOperator) {
+        alert('Kripya pehle apne mobile number aur PIN se login karein!');
+        openModal('authModal');
+        return;
+      }
+      openModal(modalId);
+    }
+
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('authTitle').innerText = isRegisterMode ? 'New Operator Registration' : 'Operator / Staff Login';
+      document.getElementById('authSubmitBtn').innerText = isRegisterMode ? 'Create Account & Login' : 'Login Now';
+      document.getElementById('authNameField').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('authToggleText').innerText = isRegisterMode ? 'Pehle se account hai?' : 'Naye staff hain?';
+      document.getElementById('authToggleBtn').innerText = isRegisterMode ? 'Login Karein' : 'Create New Account';
+    }
+
+    function handleAuthSubmit() {
+      const mobile = document.getElementById('authMobile').value.trim();
+      const pin = document.getElementById('authPin').value.trim();
+      const name = document.getElementById('authName').value.trim();
+
+      if (mobile.length !== 10) return alert('10-digit mobile number dalein.');
+      if (pin.length !== 4) return alert('4-digit PIN dalein.');
+
+      if (isRegisterMode) {
+        if (!name) return alert('Kripya apna naam zaroor dalein.');
+        const userObj = { name, mobile, pin };
+        localStorage.setItem(`ae_operator_${mobile}`, JSON.stringify(userObj));
+        sessionStorage.setItem('ae_active_operator', JSON.stringify(userObj));
+        currentOperator = userObj;
+        alert(`Account created successfully! Welcome, ${name}`);
+      } else {
+        const stored = localStorage.getItem(`ae_operator_${mobile}`);
+        if (!stored) return alert('Ye mobile number register nahi hai! Pehle "Create New Account" karein.');
+        const userObj = JSON.parse(stored);
+        if (userObj.pin !== pin) return alert('Galat security PIN! Kripya sahi PIN enter karein.');
+        sessionStorage.setItem('ae_active_operator', JSON.stringify(userObj));
+        currentOperator = userObj;
+        alert(`Welcome back, ${userObj.name}! Aapka personal dashboard load ho gaya hai.`);
+      }
+
+      closeModal('authModal');
+      enforceOperatorAuthUI();
+    }
+
+    function handleLogout() {
+      if (confirm('Kya aap sure hain logout karna chahte hain? Aapka sara data lock ho jayega.')) {
+        sessionStorage.removeItem('ae_active_operator');
+        currentOperator = null;
+        enforceOperatorAuthUI();
+      }
+    }
+
+    // ==================== USER-ISOLATED LEDGER ENGINE ====================
+    let userRepairRecords = [];
+
+    function getUserStorageKey() {
+      if (!currentOperator) return null;
+      return `ae_ledger_${currentOperator.mobile}`;
+    }
+
+    function calculateProfitPreview() {
+      const cost = parseFloat(document.getElementById('costPrice').value) || 0;
+      const charge = parseFloat(document.getElementById('chargePrice').value) || 0;
+      const p = charge - cost;
+      const el = document.getElementById('profitPreview');
+      el.innerText = `₹ ${p}`;
+      el.className = p >= 0 ? 'text-emerald-700 font-extrabold text-sm' : 'text-red-600 font-extrabold text-sm';
+    }
+
+    function saveRepairRecord() {
+      if (!currentOperator) return alert('Pehle login karein!');
+      const name = document.getElementById('custName').value.trim();
+      const model = document.getElementById('phoneModel').value.trim();
+      const cost = parseFloat(document.getElementById('costPrice').value) || 0;
+      const charge = parseFloat(document.getElementById('chargePrice').value) || 0;
+      if (!name || !model) return alert('Customer Name aur Model dalein.');
+
+      const rec = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('en-IN'),
+        name,
+        mobile: document.getElementById('custMobile').value.trim(),
+        model,
+        issue: document.getElementById('phoneIssue').value.trim(),
+        cost,
+        charge,
+        profit: charge - cost
+      };
+
+      userRepairRecords.unshift(rec);
+      localStorage.setItem(getUserStorageKey(), JSON.stringify(userRepairRecords));
+      renderUserLedgerTable();
+
+      // Reset Form
+      document.getElementById('custName').value = '';
+      document.getElementById('custMobile').value = '';
+      document.getElementById('phoneModel').value = '';
+      document.getElementById('phoneIssue').value = '';
+      document.getElementById('costPrice').value = '';
+      document.getElementById('chargePrice').value = '';
+      document.getElementById('profitPreview').innerText = '₹ 0';
+
+      alert(`Record sirf aapke (${currentOperator.name}) private account me save ho gaya hai!`);
+    }
+
+    function loadUserIsolatedLedger() {
+      const key = getUserStorageKey();
+      if (!key) {
+        userRepairRecords = [];
+      } else {
+        userRepairRecords = JSON.parse(localStorage.getItem(key) || '[]');
+      }
+      renderUserLedgerTable();
+    }
+
+    function deleteUserRecord(id) {
+      if (!confirm('Kya aap is record ko delete karna chahte hain?')) return;
+      userRepairRecords = userRepairRecords.filter(r => r.id !== id);
+      localStorage.setItem(getUserStorageKey(), JSON.stringify(userRepairRecords));
+      renderUserLedgerTable();
+    }
+
+    function renderUserLedgerTable() {
+      const tb = document.getElementById('repairTableBody');
+      if (userRepairRecords.length === 0) {
+        tb.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-slate-400">Aapke account me koi record nahi hai. Naya kaam add karein.</td></tr>';
+        return;
+      }
+      tb.innerHTML = '';
+      userRepairRecords.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="p-2.5 text-slate-500">${r.date}</td>
+          <td class="p-2.5 font-bold">${r.name}<br><span class="text-[10px] text-slate-400">${r.mobile || ''}</span></td>
+          <td class="p-2.5">${r.model}<br><span class="text-[10px] text-slate-500">${r.issue}</span></td>
+          <td class="p-2.5 text-red-600 font-semibold">₹ ${r.cost}</td>
+          <td class="p-2.5 text-blue-900 font-bold">₹ ${r.charge}</td>
+          <td class="p-2.5 font-bold ${r.profit >= 0 ? 'text-emerald-700' : 'text-red-700'}">₹ ${r.profit}</td>
+          <td class="p-2.5 text-center">
+            <button onclick="deleteUserRecord(${r.id})" class="text-red-500 hover:text-red-700 text-xs px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    // ==================== CROP & CARD ROTATE ENGINE ====================
+    function setupInteractiveMouseZoomAndPan() {
+      ['front', 'back'].forEach(side => {
+        const box = document.getElementById(side + 'Box');
+
+        box.addEventListener('wheel', (e) => {
+          if (!cardState[side].src) return;
+          e.preventDefault();
+          const zoomFactor = e.deltaY < 0 ? 1.06 : 0.94;
+          cardState[side].scale = Math.min(Math.max(cardState[side].scale * zoomFactor, 0.4), 3.5);
+          updateCardTransformVisual(side);
+        }, { passive: false });
+
+        let isDragging = false;
+        let startX = 0, startY = 0;
+
+        box.addEventListener('mousedown', (e) => {
+          if (!cardState[side].src) return;
+          isDragging = true;
+          startX = e.clientX - cardState[side].posX;
+          startY = e.clientY - cardState[side].posY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          cardState[side].posX = e.clientX - startX;
+          cardState[side].posY = e.clientY - startY;
+          updateCardTransformVisual(side);
+        });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+      });
+    }
+
+    function setupClipboardPaste() {
+      window.addEventListener('paste', function(e) {
+        if (!currentOperator) return; // Prevent unauthorized paste
+        const items = e.clipboardData.items;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf('image') !== -1) {
+            const blob = items[i].getAsFile();
+            const reader = new FileReader();
+            reader.onload = function(event) {
+              handlePastedImage(event.target.result);
+            };
+            reader.readAsDataURL(blob);
+            break;
+          }
+        }
+      });
+    }
+
+    function setDirectPasteTarget(target) {
+      pasteTarget = target;
+      document.getElementById('pasteTargetFrontBadge').className = (target === 'front') ? 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold' : 'text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold';
+      document.getElementById('pasteTargetBackBadge').className = (target === 'back') ? 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold' : 'text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold';
+      alert(`Ab Ctrl+V dabane par photo ${target.toUpperCase()} side me paste hogi!`);
+    }
+
+    function handlePastedImage(dataUrl) {
+      const passOpen = !document.getElementById('passportModal').classList.contains('hidden');
+      const cardOpen = !document.getElementById('cardCopyModal').classList.contains('hidden');
+      const enhanceOpen = !document.getElementById('enhanceModal').classList.contains('hidden');
+
+      if (passOpen) {
+        passportImgSrc = dataUrl;
+        renderPassportGrid();
+        alert('Passport photo paste ho gayi (6 in 1 row ready)!');
+      } else if (cardOpen) {
+        cardState[pasteTarget].rawSrc = dataUrl;
+        cardState[pasteTarget].src = dataUrl;
+        cardState[pasteTarget].rotation = 0;
+        cardState[pasteTarget].scale = 1.0;
+        cardState[pasteTarget].posX = 0;
+        cardState[pasteTarget].posY = 0;
+        
+        const img = document.getElementById(pasteTarget === 'front' ? 'frontImgDisplay' : 'backImgDisplay');
+        const ph = document.getElementById(pasteTarget === 'front' ? 'frontPlaceholder' : 'backPlaceholder');
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+        updateCardTransformVisual(pasteTarget);
+        applyCardFilters();
+        alert(`Aadhaar/PAN ${pasteTarget.toUpperCase()} side me photo aa gayi! Faltu background kaatne ke liye "Crop / Edit Card" dabayein.`);
+      } else if (enhanceOpen) {
+        const img = new Image();
+        img.onload = function() {
+          enhanceImgRaw = img;
+          processAiBackground();
+        };
+        img.src = dataUrl;
+      } else {
+        passportImgSrc = dataUrl;
+        protectedAction('passportModal');
+        renderPassportGrid();
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // --- TOOL 1: PASSPORT PHOTO STUDIO ---
+    function loadPassportPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        passportImgSrc = event.target.result;
+        renderPassportGrid();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setPassportCount(count) {
+      passportCountPerRow = count;
+      document.getElementById('btnPass6').className = count === 6 ? 'py-2 px-3 border border-blue-600 bg-blue-50 text-blue-800 text-xs font-bold rounded-lg' : 'py-2 px-3 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg';
+      document.getElementById('btnPass4').className = count === 4 ? 'py-2 px-3 border border-blue-600 bg-blue-50 text-blue-800 text-xs font-bold rounded-lg' : 'py-2 px-3 border border-slate-300 text-slate-700 text-xs font-bold rounded-lg';
+      renderPassportGrid();
+    }
+
+    function renderPassportGrid() {
+      const grid = document.getElementById('passportGrid');
+      if (!passportImgSrc) {
+        grid.innerHTML = '<div class="text-slate-400 text-xs text-center w-full py-12">Photo upload ya Ctrl+V paste karein preview ke liye</div>';
+        return;
+      }
+      grid.innerHTML = '';
+      const rows = parseInt(document.getElementById('passRows').value) || 1;
+      const total = rows * passportCountPerRow;
+      const w = passportCountPerRow === 6 ? '82px' : '115px';
+      const h = passportCountPerRow === 6 ? '108px' : '153px';
+
+      for (let i = 0; i < total; i++) {
+        const box = document.createElement('div');
+        box.style = `width: ${w}; height: ${h}; border: 1px solid #777; padding: 1.5px; background: #fff; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1);`;
+        box.innerHTML = `<img src="${passportImgSrc}" style="width:100%; height:100%; object-fit:cover; display:block;">`;
+        grid.appendChild(box);
+      }
+    }
+
+    // --- TOOL 2: AADHAAR & PAN CARD PRESETS ---
+    function setCardPreset(type) {
+      cardTypePreset = type;
+      const btnAadhaar = document.getElementById('btnPresetAadhaar');
+      const btnPan = document.getElementById('btnPresetPan');
+      const frontBox = document.getElementById('frontBox');
+      const backBox = document.getElementById('backBox');
+      const label = document.getElementById('cardLayoutPreviewLabel');
+
+      if (type === 'pan') {
+        btnPan.className = 'py-2 px-2 border-2 border-blue-700 bg-white text-blue-900 text-xs font-black rounded shadow-sm flex items-center justify-center gap-1.5';
+        btnAadhaar.className = 'py-2 px-2 border border-slate-300 bg-slate-100 text-slate-700 text-xs font-black rounded flex items-center justify-center gap-1.5';
+        frontBox.style.width = '255px';
+        frontBox.style.height = '160px';
+        backBox.style.width = '255px';
+        backBox.style.height = '160px';
+        label.innerText = `Preview: ${cardLayoutMode === 'side' ? 'Side-by-Side' : 'Vertical'} (PAN Card Exact Size)`;
+      } else {
+        btnAadhaar.className = 'py-2 px-2 border-2 border-emerald-700 bg-white text-emerald-900 text-xs font-black rounded shadow-sm flex items-center justify-center gap-1.5';
+        btnPan.className = 'py-2 px-2 border border-slate-300 bg-slate-100 text-slate-700 text-xs font-black rounded flex items-center justify-center gap-1.5';
+        frontBox.style.width = '265px';
+        frontBox.style.height = '168px';
+        backBox.style.width = '265px';
+        backBox.style.height = '168px';
+        label.innerText = `Preview: ${cardLayoutMode === 'side' ? 'Side-by-Side' : 'Vertical'} (Aadhaar Standard Size)`;
+      }
+    }
+
+    function setCardLayout(mode) {
+      cardLayoutMode = mode;
+      const btnSide = document.getElementById('btnSideBySide');
+      const btnVert = document.getElementById('btnVertical');
+      const container = document.getElementById('cardPrintAreaContainer');
+      const label = document.getElementById('cardLayoutPreviewLabel');
+
+      if (mode === 'side') {
+        btnSide.className = 'py-1.5 px-2 border border-blue-600 bg-blue-50 text-blue-800 text-xs font-bold rounded';
+        btnVert.className = 'py-1.5 px-2 border border-slate-300 text-slate-700 text-xs font-bold rounded';
+        container.className = 'bg-white shadow-md p-6 w-[600px] min-h-[460px] border border-slate-300 flex flex-row flex-wrap items-center justify-center gap-6';
+        label.innerText = `Preview: Side-by-Side (${cardTypePreset.toUpperCase()} Mode)`;
+      } else {
+        btnVert.className = 'py-1.5 px-2 border border-blue-600 bg-blue-50 text-blue-800 text-xs font-bold rounded';
+        btnSide.className = 'py-1.5 px-2 border border-slate-300 text-slate-700 text-xs font-bold rounded';
+        container.className = 'bg-white shadow-md p-6 w-[400px] min-h-[500px] border border-slate-300 flex flex-col items-center justify-center gap-6';
+        label.innerText = `Preview: Upar - Neeche (${cardTypePreset.toUpperCase()} Mode)`;
+      }
+    }
+
+    function loadCardImage(e, side) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        cardState[side].rawSrc = event.target.result;
+        cardState[side].src = event.target.result;
+        cardState[side].rotation = 0;
+        cardState[side].scale = 1.0;
+        cardState[side].posX = 0;
+        cardState[side].posY = 0;
+
+        const img = document.getElementById(side === 'front' ? 'frontImgDisplay' : 'backImgDisplay');
+        const ph = document.getElementById(side === 'front' ? 'frontPlaceholder' : 'backPlaceholder');
+        img.src = event.target.result;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+        updateCardTransformVisual(side);
+        applyCardFilters();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function rotateCard(side, deg) {
+      if (!cardState[side].src) return alert('Pehle photo upload ya paste karein!');
+      cardState[side].rotation = (cardState[side].rotation + deg) % 360;
+      updateCardTransformVisual(side);
+    }
+
+    function resetCardTransform(side) {
+      cardState[side].rotation = 0;
+      cardState[side].scale = 1.0;
+      cardState[side].posX = 0;
+      cardState[side].posY = 0;
+      updateCardTransformVisual(side);
+    }
+
+    function updateCardTransformVisual(side) {
+      const label = document.getElementById(side === 'front' ? 'frontZoomLabel' : 'backZoomLabel');
+      const img = document.getElementById(side === 'front' ? 'frontImgDisplay' : 'backImgDisplay');
+      
+      const scale = cardState[side].scale;
+      label.innerText = `${scale.toFixed(2)}x`;
+
+      if (img && cardState[side].src) {
+        const totalAngle = cardState[side].rotation;
+        const tx = cardState[side].posX;
+        const ty = cardState[side].posY;
+
+        img.style.transform = `translate(${tx}px, ${ty}px) rotate(${totalAngle}deg) scale(${scale})`;
+      }
+    }
+
+    function applyCardFilters() {
+      const b = document.getElementById('cardBrightness').value;
+      const c = document.getElementById('cardContrast').value;
+      ['front', 'back'].forEach(side => {
+        const img = document.getElementById(side === 'front' ? 'frontImgDisplay' : 'backImgDisplay');
+        if (img) img.style.filter = `brightness(${b}%) contrast(${c}%)`;
+      });
+    }
+
+    // --- CROP STUDIO ENGINE ---
+    function openCropStudio(side) {
+      currentCropSide = side;
+      const source = cardState[side].rawSrc || cardState[side].src;
+      if (!source) return alert('Pehle image upload ya paste karein!');
+
+      cropImgObj = new Image();
+      cropImgObj.onload = function() {
+        const canvas = document.getElementById('cropCanvas');
+        canvas.width = cropImgObj.width;
+        canvas.height = cropImgObj.height;
+        cropBox = {
+          x: cropImgObj.width * 0.1,
+          y: cropImgObj.height * 0.1,
+          w: cropImgObj.width * 0.8,
+          h: cropImgObj.height * 0.8
+        };
+        drawCropCanvas();
+        openModal('cropStudioModal');
+      };
+      cropImgObj.src = source;
+    }
+
+    function drawCropCanvas() {
+      const canvas = document.getElementById('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.drawImage(cropImgObj, 0, 0);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.clearRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+      ctx.drawImage(cropImgObj, cropBox.x, cropBox.y, cropBox.w, cropBox.h, cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = Math.max(3, canvas.width / 300);
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#f59e0b';
+      const handleSize = Math.max(10, canvas.width / 80);
+      ctx.fillRect(cropBox.x - handleSize/2, cropBox.y - handleSize/2, handleSize, handleSize);
+      ctx.fillRect(cropBox.x + cropBox.w - handleSize/2, cropBox.y - handleSize/2, handleSize, handleSize);
+      ctx.fillRect(cropBox.x - handleSize/2, cropBox.y + cropBox.h - handleSize/2, handleSize, handleSize);
+      ctx.fillRect(cropBox.x + cropBox.w - handleSize/2, cropBox.y + cropBox.h - handleSize/2, handleSize, handleSize);
+    }
+
+    let isCropping = false;
+    let cropDragMode = 'none';
+    let cropStart = { x: 0, y: 0 };
+
+    function setupCropCanvasEvents() {
+      const canvas = document.getElementById('cropCanvas');
+
+      canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        isCropping = true;
+        cropStart = { x: mx, y: my };
+
+        const cornerDist = Math.hypot(mx - (cropBox.x + cropBox.w), my - (cropBox.y + cropBox.h));
+        if (cornerDist < 50) {
+          cropDragMode = 'resize';
+        } else if (mx >= cropBox.x && mx <= cropBox.x + cropBox.w && my >= cropBox.y && my <= cropBox.y + cropBox.h) {
+          cropDragMode = 'move';
+        } else {
+          cropDragMode = 'new';
+          cropBox.x = mx;
+          cropBox.y = my;
+          cropBox.w = 10;
+          cropBox.h = 10;
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isCropping) return;
+        const canvas = document.getElementById('cropCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        const dx = mx - cropStart.x;
+        const dy = my - cropStart.y;
+
+        if (cropDragMode === 'move') {
+          cropBox.x = Math.max(0, Math.min(canvas.width - cropBox.w, cropBox.x + dx));
+          cropBox.y = Math.max(0, Math.min(canvas.height - cropBox.h, cropBox.y + dy));
+          cropStart = { x: mx, y: my };
+        } else if (cropDragMode === 'resize' || cropDragMode === 'new') {
+          cropBox.w = Math.max(40, mx - cropBox.x);
+          cropBox.h = Math.max(40, my - cropBox.y);
+        }
+        drawCropCanvas();
+      });
+
+      window.addEventListener('mouseup', () => {
+        isCropping = false;
+        cropDragMode = 'none';
+      });
+    }
+
+    function rotateRawCropImg(deg) {
+      const offCanvas = document.createElement('canvas');
+      const offCtx = offCanvas.getContext('2d');
+      if (Math.abs(deg) === 90) {
+        offCanvas.width = cropImgObj.height;
+        offCanvas.height = cropImgObj.width;
+      } else {
+        offCanvas.width = cropImgObj.width;
+        offCanvas.height = cropImgObj.height;
+      }
+
+      offCtx.translate(offCanvas.width / 2, offCanvas.height / 2);
+      offCtx.rotate(deg * Math.PI / 180);
+      offCtx.drawImage(cropImgObj, -cropImgObj.width / 2, -cropImgObj.height / 2);
+
+      cropImgObj = new Image();
+      cropImgObj.onload = function() {
+        const canvas = document.getElementById('cropCanvas');
+        canvas.width = cropImgObj.width;
+        canvas.height = cropImgObj.height;
+        resetCropSelection();
+      };
+      cropImgObj.src = offCanvas.toDataURL();
+    }
+
+    function resetCropSelection() {
+      cropBox = {
+        x: cropImgObj.width * 0.05,
+        y: cropImgObj.height * 0.05,
+        w: cropImgObj.width * 0.9,
+        h: cropImgObj.height * 0.9
+      };
+      drawCropCanvas();
+    }
+
+    function applyCroppedImage() {
+      const cutCanvas = document.createElement('canvas');
+      cutCanvas.width = cropBox.w;
+      cutCanvas.height = cropBox.h;
+      const cutCtx = cutCanvas.getContext('2d');
+
+      cutCtx.drawImage(cropImgObj, cropBox.x, cropBox.y, cropBox.w, cropBox.h, 0, 0, cropBox.w, cropBox.h);
+      const croppedData = cutCanvas.toDataURL('image/jpeg', 0.95);
+
+      cardState[currentCropSide].src = croppedData;
+      cardState[currentCropSide].rotation = 0;
+      cardState[currentCropSide].scale = 1.0;
+      cardState[currentCropSide].posX = 0;
+      cardState[currentCropSide].posY = 0;
+
+      const img = document.getElementById(currentCropSide === 'front' ? 'frontImgDisplay' : 'backImgDisplay');
+      img.src = croppedData;
+      img.classList.remove('hidden');
+      updateCardTransformVisual(currentCropSide);
+      closeModal('cropStudioModal');
+      alert('Card crop ho gaya aur box me perfect fit ho chuka hai!');
+    }
+
+    // --- TOOL 3: CLEAN BACKGROUND & BRUSH ---
+    function loadEnhanceImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          enhanceImgRaw = img;
+          processAiBackground();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setCustomBg(color) {
+      targetBgColor = color;
+      processAiBackground();
+    }
+
+    function processAiBackground(lightBoost = 1.0) {
+      if (!enhanceImgRaw) return;
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(enhanceImgRaw, 0, 0, w, h);
+
+      const frame = ctx.getImageData(0, 0, w, h);
+      const data = frame.data;
+      const len = data.length;
+
+      const bgR = data[0], bgG = data[1], bgB = data[2];
+      const threshold = 40;
+
+      const hex = targetBgColor.replace('#', '');
+      const newR = parseInt(hex.substring(0, 2), 16);
+      const newG = parseInt(hex.substring(2, 4), 16);
+      const newB = parseInt(hex.substring(4, 6), 16);
+
+      for (let i = 0; i < len; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const diff = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
+
+        if (diff < threshold) {
+          data[i] = newR; data[i + 1] = newG; data[i + 2] = newB;
+        } else if (diff < threshold + 12) {
+          const factor = (diff - threshold) / 12;
+          data[i] = Math.round(newR * (1 - factor) + r * factor * lightBoost);
+          data[i + 1] = Math.round(newG * (1 - factor) + g * factor * lightBoost);
+          data[i + 2] = Math.round(newB * (1 - factor) + b * factor * lightBoost);
+        } else {
+          data[i] = Math.min(255, r * lightBoost);
+          data[i + 1] = Math.min(255, g * lightBoost);
+          data[i + 2] = Math.min(255, b * lightBoost);
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+    }
+
+    let isDrawing = false;
+    function setupCanvasBrush() {
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const cleanSpot = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const radius = parseInt(document.getElementById('brushSize').value) || 14;
+
+        ctx.fillStyle = targetBgColor;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      canvas.addEventListener('mousedown', (e) => { isDrawing = true; cleanSpot(e); });
+      canvas.addEventListener('mousemove', (e) => { if (isDrawing) cleanSpot(e); });
+      window.addEventListener('mouseup', () => { isDrawing = false; });
+    }
+
+    function boostFaceLight() {
+      if (!enhanceImgRaw) return alert('Photo upload ya paste karein!');
+      processAiBackground(1.22);
+    }
+
+    function sendEnhancedToPassport() {
+      const canvas = document.getElementById('bgCanvas');
+      passportImgSrc = canvas.toDataURL('image/png');
+      closeModal('enhanceModal');
+      protectedAction('passportModal');
+      renderPassportGrid();
+      alert('Photo ko Passport Tool (6 in 1 Line) me bhej diya gaya!');
+    }
+
+    function downloadProcessedPhoto() {
+      const canvas = document.getElementById('bgCanvas');
+      const a = document.createElement('a');
+      a.download = 'ayan_clean_passport.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    // --- TOOL 4: RESUME ---
+    function bindResumeInputs() {
+      const update = () => {
+        document.getElementById('prevResName').innerText = document.getElementById('resName').value || 'RAMESH KUMAR';
+        document.getElementById('prevResContact').innerText = `Phone: ${document.getElementById('resPhone').value || '9876543210'} | Email: ${document.getElementById('resEmail').value || 'ramesh@gmail.com'}`;
+        document.getElementById('prevResAddr').innerText = document.getElementById('resAddress').value || 'Azamgarh, UP';
+        document.getElementById('prevResEdu').innerText = document.getElementById('resEdu').value || '10th, 12th Passed';
+        document.getElementById('prevResSkills').innerText = document.getElementById('resSkills').value || 'Computer Typing, MS Office';
+      };
+      ['resName', 'resPhone', 'resEmail', 'resAddress', 'resEdu', 'resSkills'].forEach(id => {
+        document.getElementById(id).addEventListener('input', update);
+      });
+    }
+
+    // --- TOOL 5: BATCH DOCS ---
+    function handleBatchDocs(e) {
+      const list = document.getElementById('batchDocsList');
+      const files = Array.from(e.target.files).slice(0, 10);
+      if (files.length === 0) return;
+      list.innerHTML = '';
+      files.forEach((file, idx) => {
+        const item = document.createElement('div');
+        item.className = 'bg-white p-3 rounded-lg border flex items-center justify-between text-xs shadow-sm';
+        item.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center font-bold">${idx + 1}</span>
+            <input type="text" value="${file.name}" class="border rounded px-2 py-1 font-semibold text-slate-700 w-64">
+          </div>
+          <span class="text-emerald-700 font-bold"><i class="fa-solid fa-check"></i> Ready</span>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // ==================== PRECISE PRINT ENGINE ====================
+    function triggerPrintPrompt(type) {
+      currentPrintJobType = type;
+      openModal('printChoiceModal');
+    }
+
+    function executeFinalPrint(colorMode) {
+      closeModal('printChoiceModal');
+
+      const printWin = window.open('', '_blank', 'width=950,height=1000');
+      if (!printWin) {
+        alert('Popup blocker detect hua hai! Browser me popup allow karein.');
+        return;
+      }
+
+      let printBody = '';
+      const filterCSS = (colorMode === 'bw') ? 'filter: grayscale(100%) contrast(135%); -webkit-filter: grayscale(100%) contrast(135%);' : '';
+
+      if (currentPrintJobType === 'passport') {
+        if (!passportImgSrc) return alert('Photo upload nahi hai!');
+        const rows = parseInt(document.getElementById('passRows').value) || 1;
+        const total = rows * passportCountPerRow;
+
+        const photoWidth = (passportCountPerRow === 6) ? '1.18in' : '1.6in';
+        const photoHeight = (passportCountPerRow === 6) ? '1.58in' : '2.0in';
+
+        let photos = '';
+        for (let i = 0; i < total; i++) {
+          photos += `
+            <div style="width: ${photoWidth} !important; height: ${photoHeight} !important; border: 1px solid #777; margin: 0 1.2mm 2.5mm 1.2mm; padding: 1px; display: inline-block; vertical-align: top; background: #fff; box-sizing: border-box;">
+              <img src="${passportImgSrc}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+          `;
+        }
+
+        printBody = `
+          <div style="padding: 10mm 5mm; font-family: sans-serif; ${filterCSS}">
+            <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start;">
+              ${photos}
+            </div>
+          </div>
+        `;
+      } 
+      else if (currentPrintJobType === 'card') {
+        if (!cardState.front.src && !cardState.back.src) return alert('Card image upload ya paste karein!');
+        
+        const b = document.getElementById('cardBrightness').value;
+        const c = document.getElementById('cardContrast').value;
+        const cardFilter = `brightness(${b}%) contrast(${c}%) ` + (colorMode === 'bw' ? 'grayscale(100%)' : '');
+
+        const cardW = (cardTypePreset === 'pan') ? '3.37in' : '3.42in';
+        const cardH = (cardTypePreset === 'pan') ? '2.12in' : '2.16in';
+
+        const renderSide = (side) => {
+          if (!cardState[side].src) return '';
+          const totalAngle = cardState[side].rotation;
+          const scale = cardState[side].scale;
+          const tx = cardState[side].posX;
+          const ty = cardState[side].posY;
+
+          return `
+            <div style="width: ${cardW}; height: ${cardH}; border: 1px solid #444; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden; box-sizing: border-box; position: relative;">
+              <img src="${cardState[side].src}" style="width: 100%; height: 100%; object-fit: contain; transform: translate(${tx}px, ${ty}px) rotate(${totalAngle}deg) scale(${scale}); filter: ${cardFilter};">
+            </div>
+          `;
+        };
+
+        const containerStyle = (cardLayoutMode === 'side') 
+          ? 'display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 12mm; padding-top: 25mm;' 
+          : 'display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15mm; padding-top: 20mm;';
+
+        printBody = `
+          <div style="${containerStyle} font-family: sans-serif;">
+            ${renderSide('front')}
+            ${renderSide('back')}
+          </div>
+        `;
+      } 
+      else if (currentPrintJobType === 'resume') {
+        const resumeEl = document.getElementById('resumeSheetView');
+        printBody = `
+          <div style="padding: 20mm; font-family: sans-serif; ${filterCSS}">
+            ${resumeEl.innerHTML}
+          </div>
+        `;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Print Document - Ayan Enterprises</title>
+          <style>
+            @page { size: A4; margin: 0; }
+            body { margin: 0; padding: 0; background: #fff; font-family: sans-serif; }
+          </style>
+        </head>
+        <body>
+          ${printBody}
+          <script>
+            window.onload = function() {
+              window.focus();
+              window.print();
+              setTimeout(function(){ window.close(); }, 500);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+  </script> <!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayan Enterprises - Smart Business Portal</title>
+  <!-- Tailwind CSS & FontAwesome Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* WhatsApp Floating Pulse Effect */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    }
+    .wa-btn {
+      animation: pulse-ring 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col overflow-hidden">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-blue-950 border-b border-blue-800 px-4 py-2 flex items-center justify-between z-30 shadow">
+    <div class="flex items-center space-x-3">
+      <div class="bg-red-600 text-white font-black px-2.5 py-1 rounded text-base tracking-wider shadow">AE</div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight text-white leading-tight">AYAN ENTERPRISES</h1>
+        <p class="text-[10px] text-blue-300">Technical Support & Business App Terminal</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center space-x-2">
+      <!-- Direct WhatsApp Help Link -->
+      <a href="https://wa.me/918840775767?text=Namaste%20Ayan%20Bhai,%20mujhe%20portal%20me%20technical%20help%20chahiye." 
+         target="_blank" 
+         class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow transition">
+        <i class="fa-brands fa-whatsapp text-sm"></i> 
+        <span>Help: 8840775767</span>
+      </a>
+      
+      <!-- Reload Frame Button -->
+      <button onclick="reloadEncryptedPortal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-1.5 rounded text-xs px-2.5">
+        <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Encrypted App Viewport Container -->
+  <main class="flex-grow w-full h-[calc(100vh-50px)] relative bg-slate-950 flex flex-col items-center justify-center">
+    
+    <!-- Loader Spinner -->
+    <div id="appLoadingState" class="absolute flex flex-col items-center justify-center space-y-3 z-10">
+      <div class="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-xs text-blue-200 tracking-wide font-medium">Secured Cloud Terminal Connect Ho Raha Hai...</p>
+    </div>
+
+    <!-- Sandboxed Embedded App Frame -->
+    <iframe id="mainAppFrame" 
+            class="w-full h-full border-none z-20 transition-opacity duration-300 opacity-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+    </iframe>
+
+    <!-- Security/External Fallback Overlay (Agar browser Iframe restrict kare) -->
+    <div id="fallbackBlock" class="absolute inset-0 bg-slate-900 z-10 flex flex-col items-center justify-center p-6 text-center hidden">
+      <div class="w-14 h-14 bg-blue-900/60 rounded-2xl flex items-center justify-center text-blue-400 text-2xl mb-3">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-2">Ayan Enterprises Cloud Terminal</h3>
+      <p class="text-xs text-slate-400 max-w-sm mb-5">
+        Aapka terminal ready hai. Direct single-click me window open karne ke liye neeche button dabayein:
+      </p>
+      <button onclick="openTargetDirect()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow-lg flex items-center gap-2">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open App Terminal
+      </button>
+    </div>
+  </main>
+
+  <!-- Floating Sticky WhatsApp Help Button (Bottom Right) -->
+  <div class="fixed bottom-5 right-5 z-50">
+    <a href="https://wa.me/918840775767?text=Namaste%20Ayan%20Bhai,%20mujhe%20portal%20me%20technical%20support%20chahiye." 
+       target="_blank" 
+       title="Technical Help: 8840775767"
+       class="wa-btn bg-emerald-500 hover:bg-emerald-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-2xl transition-transform active:scale-90">
+      <i class="fa-brands fa-whatsapp"></i>
+    </a>
+  </div>
+
+  <!-- Encrypted Engine Script -->
+  <script>
+    // Target site Base64 Encrypted: https://weilitel.meiboesd.com/#/
+    // Code me URL kisi ko direct nahi dikhega
+    const _0xae_target = "aHR0cHM6Ly93ZWlsaXRlbC5tZWlib2VzZC5jb20vIy8=";
+
+    function getDecodedTarget() {
+      try {
+        return atob(_0xae_target);
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function initEncryptedPortal() {
+      const targetUrl = getDecodedTarget();
+      const frame = document.getElementById('mainAppFrame');
+      const loader = document.getElementById('appLoadingState');
+      const fallback = document.getElementById('fallbackBlock');
+
+      if (!targetUrl) return;
+
+      frame.src = targetUrl;
+
+      // Handle Frame Load Event
+      frame.onload = function() {
+        loader.classList.add('hidden');
+        frame.classList.remove('opacity-0');
+      };
+
+      // Security Fallback Timer (Agar third party domain x-frame allow na kare)
+      setTimeout(() => {
+        try {
+          if (!frame.contentWindow || frame.contentWindow.length === 0) {
+            // Display clean open option if blocked by sandbox
+            loader.classList.add('hidden');
+            fallback.classList.remove('hidden');
+          }
+        } catch (e) {
+          loader.classList.add('hidden');
+          frame.classList.remove('opacity-0');
+        }
+      }, 3500);
+    }
+
+    function reloadEncryptedPortal() {
+      const frame = document.getElementById('mainAppFrame');
+      const loader = document.getElementById('appLoadingState');
+      loader.classList.remove('hidden');
+      frame.classList.add('opacity-0');
+      frame.src = getDecodedTarget();
+    }
+
+    function openTargetDirect() {
+      window.open(getDecodedTarget(), '_blank');
+    }
+
+    // Auto initialize on load
+    window.addEventListener('DOMContentLoaded', initEncryptedPortal);
+  </script>
+</body>
+</html>
+</body>
+</html>
