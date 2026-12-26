@@ -134,7 +134,9 @@
           }
         );
         const gemData = await gemRes.json();
-        const reply = gemData.candidates?.[0]?.content?.parts?.[0]?.text || "Dobara boliye, samajh nahi aaya.";
+        const reply = gemData.candidates?.[0]?.content?.parts?.[0]?.text || ("API Error: " + (gemData.error?.message || JSON.stringify(gemData)));
+
+
         aiTextEl.innerText = reply;
 
         statusEl.innerText = "Bol raha hoon...";
