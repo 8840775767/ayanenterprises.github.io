@@ -141,11 +141,15 @@
 
         aiTextEl.innerText = reply;
 
-        statusEl.innerText = "Bol raha hoon...";
-        const utter = new SpeechSynthesisUtterance(reply);
-        utter.lang = "hi-IN";
-        window.speechSynthesis.speak(utter);
-        utter.onend = () => { statusEl.innerText = "Mic button dabao aur baat karo"; };
+       statusEl.innerText = "Anmol voice ban rahi hai...";
+const audioUrl = `https://matched-proved-restored-engineering.trycloudflare.com/speak?text=${encodeURIComponent(reply)}`;
+const audio = new Audio(audioUrl);
+audio.onplay = () => { statusEl.innerText = "Bol raha hoon..."; };
+audio.onended = () => { statusEl.innerText = "Mic button dabao aur baat karo"; };
+audio.onerror = () => { statusEl.innerText = "Audio play error — Colab check karein"; };
+audio.play();
+
+
       } catch (err) {
         statusEl.innerText = "Error: " + err.message;
       }
